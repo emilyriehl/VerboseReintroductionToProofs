@@ -63,12 +63,19 @@ opened PR #2 here (and #51 on the original) with the template changes. What was 
 - adam's import is now a form at <https://adam.math.hhu.de/import> (owner `emilyriehl`, repo
   `VerboseReintroductionToProofs`); the game's address is `https://adam.math.hhu.de/g/emilyriehl/verbosereintroductiontoproofs`
   (no `#`). See `maintenance.md` §4.
+- **The original followed the same evening.** Jon's PR #51 was merged (merge `70b1785`; `cca2b5d`
+  repairs the pot header). Its only conflict was `.i18n/en/Game.pot`, resolved by taking the
+  v4.36 regeneration and carrying over the Info text that #53 (Russian translation) had added.
+  `build-and-deploy` took 10 minutes, the import on adam 7; Type World 1 checked there, and the
+  Russian translation is live (`tile.languages` is `en, ru`; 922 strings at
+  `/api/i18n/emilyriehl/reintroductiontoproofs/ru`). Why it could not wait: see `roadmap.md`.
 
 ## State of play on 2026-11-11 (before the v4.36 move)
 
 - **Both games are public on adam.math.hhu.de** and link to each other:
   <https://adam.math.hhu.de/#/g/emilyriehl/VerboseReintroductionToProofs> and
-  <https://adam.math.hhu.de/#/g/emilyriehl/ReintroductionToProofs>. Last imports 2026-10-30.
+  <https://adam.math.hhu.de/#/g/emilyriehl/ReintroductionToProofs>. Last imports 2026-10-30
+  (both re-imported on the v4.36 server on 2026-12-02; the addresses have no `#` now).
   Not listed on adam's landing page (unlisted games need a request to the HHU team).
 - **All 17 worlds, 159 levels, are ported and verified**: 253 recorded inputs pass the server's
   own `Runner` at difficulty 2; a headless-Chrome playthrough of every level through the real

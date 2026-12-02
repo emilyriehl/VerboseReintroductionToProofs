@@ -4,16 +4,16 @@ Since 2026-12-02 the game runs on lean4game v4.36 (`README.md`). New open items 
 
 - **Review the v4.36 client against §2.** The client was rewritten; items 1–4 and 7 below were
   written against v4.31 and may or may not still apply.
-- **The original's PR #51** (Jon Eugster, moves it to v4.36) is open. Once merged, the weekly sync
-  brings its template changes here; `lean-toolchain`, `lakefile.lean` and `lake-manifest.json` stay
-  ours, `.i18n/en/Game.pot` is ours, `.gitignore` may need a hand merge. Why the original needs it
-  although its old copy still plays on adam (checked 2026-12-02): the v4.36 server checks proofs
-  only through the RPC method `Game.checkProof` (`hhu-adam/GameServer` ≥ v4.35.0); the GameServer
-  in lean4game v4.23.0 and v4.31.0 has only `Game.getProofState`/`getInteractiveGoals`, so the copy
-  on adam must be an HHU rebuild (it has no import record). **Importing the original from a v4.23
-  build would replace that copy with one whose every check fails** ("Could not load the imports of
-  the level"); merge #51 and wait for its `main` build before the next import. The Russian
-  translation (#53, merged 2026-12-02) reaches players only through that import.
+- **The original's PR #51 is merged (2026-12-02, `70b1785` + `cca2b5d`) and the original is on
+  v4.36 on adam.** The weekly sync will bring its template changes here: `lean-toolchain`,
+  `lakefile.lean`, `lake-manifest.json` and `.i18n/en/Game.pot` stay ours, `.gitignore` may need a
+  hand merge, and the Russian translation that arrived with it (`.i18n/ru/`, `Languages "en" "ru"`
+  in `Game.lean`, a credit paragraph in the Info text) is for the original's texts and does not
+  apply to this edition: keep `Languages "en"` and do not add `.i18n/ru/` here. Background: the
+  v4.36 server checks proofs only through the RPC method `Game.checkProof`
+  (`hhu-adam/GameServer` ≥ v4.35.0), which the GameServer of lean4game v4.23/v4.31 lacks, so the
+  copy of the original that still played on adam before the merge was an HHU rebuild, and an
+  import from the old `main` would have broken it.
 - **Browser harness** (`scripts/ux-tests/playthrough.mjs`) still targets the v4.31 client's DOM
   and URLs (`#/g/…`, `.typewriter`); adapt it before the next full browser playthrough.
 - Verbose Lean: the v4.36 port lives only on Emily's fork; agents never contribute to

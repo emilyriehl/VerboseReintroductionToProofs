@@ -30,7 +30,7 @@ game-side phrase definitions live here.
 
 | Component | Version | Why |
 |---|---|---|
-| Lean / Mathlib | v4.36.0 (since 2026-12-02; v4.31.0 before) | the version of the GameServer that adam runs since its rewrite (Nov 2026). The original is on v4.23.0 (its PR #51 moves it to v4.36.0); the two differ in `lean-toolchain`, `lakefile.lean`, `lake-manifest.json`, which the sync always keeps from this side |
+| Lean / Mathlib | v4.36.0 (since 2026-12-02; v4.31.0 before) | the version of the GameServer that adam runs since its rewrite (Nov 2026). The original is on v4.36.0 as well since 2026-12-02 (its PR #51); the two differ in `lean-toolchain`, `lakefile.lean`, `lake-manifest.json`, which the sync always keeps from this side |
 | GameServer | `hhu-adam/GameServer` v4.36.0, library `GameApi` (`Game/Metadata.lean` imports `GameApi`) | the Lean side of lean4game, now released as its own repository; lean4game v4.36.0 is the matching client/server |
 | Verbose Lean | `emilyriehl/verbose-lean4`, branch `lean4game-v4.36` (tag v4.31.0 + the rename + a v4.36 port) | Verbose and GameServer both register an environment extension named `gameExt`; the branch renames Verbose's to `verboseConfigExt`. Patrick's repository has no v4.36 version; the port is commit 9001404 |
 
