@@ -14,6 +14,10 @@ Since 2026-12-02 the game runs on lean4game v4.36 (`README.md`). New open items 
   (`hhu-adam/GameServer` ≥ v4.35.0), which the GameServer of lean4game v4.23/v4.31 lacks, so the
   copy of the original that still played on adam before the merge was an HHU rebuild, and an
   import from the old `main` would have broken it.
+- **Natural syntax plan (proposal, 2026-12-02).** Emily wants fewer Lean terms in the sentences
+  (`(surj b).choose`, `funext`, `Classical.em`, `h.2`, `inl p`, `rfl`, …). Survey, tested
+  prototypes and ranked proposals: `notes/NATURAL_SYNTAX_PLAN.md`; nothing applied yet, the
+  wording decisions are hers.
 - **Browser harness** (`scripts/ux-tests/playthrough.mjs`) still targets the v4.31 client's DOM
   and URLs (`#/g/…`, `.typewriter`); adapt it before the next full browser playthrough.
 - Verbose Lean: the v4.36 port lives only on Emily's fork; agents never contribute to

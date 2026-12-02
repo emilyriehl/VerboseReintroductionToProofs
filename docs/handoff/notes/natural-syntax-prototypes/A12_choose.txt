@@ -1,0 +1,8 @@
+By surj we choose g such that (hg : ∀ b : B, f (g b) = b)
+Let's prove that g works
+Let's first prove that ∀ a : A, g (f a) = a
+Fix x : A
+We apply inj
+We apply hg
+Let's now prove that ∀ b : B, f (g b) = b
+We conclude by hg
