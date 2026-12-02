@@ -53,7 +53,11 @@ opened PR #2 here (and #51 on the original) with the template changes. What was 
   `scripts/run_level.py` builds the new document and reads Lean's `--json` diagnostics.
 - Lean v4.36 renamed `String.trim`/`trimRight` (`Help.lean`).
 - Verified: `lake build` clean (no `MakeGame` warnings, `Game.pot` texts unchanged), 240/240
-  replays pass, parity check clean against `9a2c07f`.
+  replays pass, parity check clean against `9a2c07f`. Local playtest on the lean4game v4.36 dev
+  server (Type World 1, Function World 2, Coproduct World 4): world map, introductions, hints,
+  `help` (level-aware), moving between worlds, the "You need to announce: …" case goals and
+  level completion all work. Not yet checked: world unlocking at "regular" difficulty, a full
+  browser playthrough (the harness needs adapting, `roadmap.md`), the game on adam itself.
 - adam's import is now a form at <https://adam.math.hhu.de/import> (owner `emilyriehl`, repo
   `VerboseReintroductionToProofs`); the game's address is `https://adam.math.hhu.de/g/emilyriehl/verbosereintroductiontoproofs`
   (no `#`). See `maintenance.md` §4.
