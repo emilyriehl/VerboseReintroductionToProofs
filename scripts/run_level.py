@@ -3,13 +3,16 @@
 
 usage: run_level.py GAME_DIR WORLD LEVEL PROOF_FILE [--difficulty N] [--inventory all|level|none]
 
-The generated document mirrors relay/src/serverProcess.ts (lean4game v4.31.0):
-    import <level module> import GameApi.Runner
+The generated document mirrors server/src/lean/proofCheck.ts (lean4game v4.36.0):
+    import GameServer
+    <the level's source file>
+
     Runner "<game name>" "<world>" <level> (difficulty := N) (inventory := [...]) := by
-    <proof lines>
-Line numbers in Lean's output are therefore proof line + 2.
+      <proof lines, blank lines dropped, each indented by two spaces>
+Only diagnostics on the proof lines are reported (the level's own source is elaborated too),
+with line numbers counted from the first proof line.
 """
-import json, os, pathlib, subprocess, sys, argparse, re
+import json, pathlib, subprocess, sys, argparse
 
 ap = argparse.ArgumentParser()
 ap.add_argument("game_dir"); ap.add_argument("world"); ap.add_argument("level", type=int)
@@ -42,13 +45,17 @@ else:
     inventory = []
 
 proof = sys.stdin.read() if a.proof_file == "-" else open(a.proof_file).read()
+steps = [line.rstrip() for line in proof.splitlines() if line.strip()]
+source = (game_dir / (level["module"].replace(".", "/") + ".lean")).read_text()
 opens = ''.join(f'open {ns}\n' for ns in a.open)
-SHIFT = 2 + len(a.open)
-doc = (f'import {level["module"]} import GameApi.Runner \n' + opens +
-       f'Runner {json.dumps(game["name"])} {json.dumps(a.world)} {a.level} '
-       f'(difficulty := {a.difficulty}) '
-       f'(inventory := [{",".join(json.dumps(s) for s in inventory)}]) '
-       f':= by\n{proof}\n')
+header = (f'import GameServer\n{source}\n\n' + opens +
+          f'Runner {json.dumps(game["name"])} {json.dumps(a.world)} {a.level} '
+          f'(difficulty := {a.difficulty}) '
+          f'(inventory := [{", ".join(json.dumps(s) for s in inventory)}]) '
+          f':= by\n')
+doc = header + ''.join(f'  {line}\n' for line in steps)
+# 1-based Lean line of the first proof line, minus one
+SHIFT = header.count('\n')
 
 out_dir = pathlib.Path(__file__).resolve().parent.parent / ".lake" / "runner-out"
 out_dir.mkdir(exist_ok=True)
@@ -59,12 +66,29 @@ doc_path.write_text(doc)
 # The game server runs Lean with the package's leanOptions (in particular linter.all=false, which
 # silences Mathlib's unusedTactic/unreachableTactic linters); `lake env lean` does not, so pass them.
 opts = ["-Dlinter.all=false", "-Dpp.showLetValues=true", "-Dtactic.hygienic=false"]
-r = subprocess.run(["lake", "env", "lean", *opts, str(doc_path)], cwd=game_dir, capture_output=True, text=True)
-out = (r.stdout + r.stderr).strip()
-# Shift reported line numbers back to proof lines, like the relay does.
-def shift(m):
-    return f"{m.group(1)}:{max(0, int(m.group(2)) - SHIFT)}:{m.group(3)}:"
-out = re.sub(re.escape(str(doc_path)) + r"()" + r":(\d+):(\d+):", shift, out)
-print(f"### {a.world} level {a.level}  (difficulty {a.difficulty}, {len(inventory)} inventory items)  exit {r.returncode}")
-print(out if out else "(no diagnostics: proof accepted)")
-sys.exit(r.returncode)
+r = subprocess.run(["lake", "env", "lean", "--json", *opts, str(doc_path)], cwd=game_dir,
+                   capture_output=True, text=True)
+# Keep the messages on the `Runner` line (shown as line 0) or the proof lines, counting lines from
+# the first proof line like the client does; of the level's own source keep only errors.
+severity = {"information": "info", "warning": "warning", "error": "error"}
+kept, errors, parsed = [], False, 0
+for raw in r.stdout.splitlines():
+    try:
+        msg = json.loads(raw)
+    except ValueError:
+        continue  # e.g. lake's notes about the module system
+    parsed += 1
+    line = msg["pos"]["line"] - SHIFT
+    sev = severity.get(msg["severity"], msg["severity"])
+    if line < 0 and sev != "error":
+        continue
+    errors |= sev == "error"
+    where = f"{line}" if line >= 0 else f"level source line {msg['pos']['line'] - 1}"
+    kept.append(f"{doc_path}:{where}:{msg['pos']['column']}: {sev}: {msg['data']}")
+if r.returncode != 0 and not errors:
+    # e.g. a missing import: Lean failed without a positioned error
+    kept, errors = kept + [(r.stdout + r.stderr).strip()], True
+code = 1 if errors else 0
+print(f"### {a.world} level {a.level}  (difficulty {a.difficulty}, {len(inventory)} inventory items)  exit {code}")
+print("\n".join(kept) if kept else "(no diagnostics: proof accepted)")
+sys.exit(code)
