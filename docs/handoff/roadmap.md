@@ -6,7 +6,14 @@ Since 2026-12-02 the game runs on lean4game v4.36 (`README.md`). New open items 
   written against v4.31 and may or may not still apply.
 - **The original's PR #51** (Jon Eugster, moves it to v4.36) is open. Once merged, the weekly sync
   brings its template changes here; `lean-toolchain`, `lakefile.lean` and `lake-manifest.json` stay
-  ours, `.i18n/en/Game.pot` is ours, `.gitignore` may need a hand merge.
+  ours, `.i18n/en/Game.pot` is ours, `.gitignore` may need a hand merge. Why the original needs it
+  although its old copy still plays on adam (checked 2026-12-02): the v4.36 server checks proofs
+  only through the RPC method `Game.checkProof` (`hhu-adam/GameServer` ≥ v4.35.0); the GameServer
+  in lean4game v4.23.0 and v4.31.0 has only `Game.getProofState`/`getInteractiveGoals`, so the copy
+  on adam must be an HHU rebuild (it has no import record). **Importing the original from a v4.23
+  build would replace that copy with one whose every check fails** ("Could not load the imports of
+  the level"); merge #51 and wait for its `main` build before the next import. The Russian
+  translation (#53, merged 2026-12-02) reaches players only through that import.
 - **Browser harness** (`scripts/ux-tests/playthrough.mjs`) still targets the v4.31 client's DOM
   and URLs (`#/g/…`, `.typewriter`); adapt it before the next full browser playthrough.
 - Verbose Lean: the v4.36 port lives only on Emily's fork; agents never contribute to
