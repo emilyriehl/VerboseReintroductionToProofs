@@ -8,7 +8,7 @@ you can look at the real history (`git log`) when something differs.
     git clone git@github.com:emilyriehl/VerboseReintroductionToProofs.git
     cd VerboseReintroductionToProofs
     git remote add upstream https://github.com/emilyriehl/ReintroductionToProofs
-    # Lean: elan picks the toolchain from lean-toolchain (v4.31.0)
+    # Lean: elan picks the toolchain from lean-toolchain (v4.36.0)
     lake exe cache get      # Mathlib binaries; without it Mathlib compiles for hours
     lake build              # ~10 min the first time, ~2 min afterwards
 
@@ -16,19 +16,21 @@ you can look at the real history (`git log`) when something differs.
 `.lake/gamedata/` and regenerates the translation template `.i18n/en/Game.pot`. Warnings from
 `MakeGame` about inventory items ("no world introducing …") are real problems: see §6.
 
-Dev server (lean4game v4.31.0 client + relay):
+Dev server (lean4game v4.36.0: client on :3000 and a Node server that runs `lake serve` in the
+game's folder). It serves every game found in the folder *above* its own clone, so put the clone
+in a folder next to a symlink to this repository (the layout used since 2026-12-02):
 
-    cd ..
-    git clone https://github.com/leanprover-community/lean4game
-    cd lean4game && git checkout v4.31.0
-    git am ../VerboseReintroductionToProofs/docs/handoff/lean4game-local-fixes.patch   # optional, see §7
-    npm install
-    npm start               # relay on :8080, client on :3000
-    # open http://localhost:3000/#/g/local/VerboseReintroductionToProofs
+    mkdir -p ../verbose-game-spike && cd ../verbose-game-spike
+    ln -s ../VerboseReintroductionToProofs VerboseReintroductionToProofs
+    git clone --branch v4.36.0 https://github.com/leanprover-community/lean4game leangame
+    cd leangame && npm ci
+    npm start
+    # open http://localhost:3000/g/local/verbosereintroductiontoproofs
 
-The dev server reads the game from a sibling folder named after the game (the URL's last
-segment). After `lake build` reload the browser; the relay does not need a restart. If a stale
-relay holds port 8080 after a crash, find it with `ss -ltnp 'sport = :8080'` and kill that pid.
+After `lake build` reload the browser. The v4.36 client sends the player's difficulty and
+inventory with every check, so the word-by-word inventory check (overview, "Inventory") applies
+locally too. The client patch of §7 is for v4.31 and does not apply. (`.devcontainer/` from the
+PR does the same inside a container: it clones lean4game to `/workspaces/leangame`.)
 
 Browser playthrough harness: `scripts/ux-tests/README.md`.
 
@@ -100,10 +102,14 @@ for reading the help output, not pass/fail; `*_wrong*` files are inputs the game
     python3 scripts/replay_all.py                                            # everything, serial, ~45 min
     python3 scripts/replay_all.py --worlds NaturalNumbersWorld,DependentWorld
 
-`run_level.py` builds the same document the relay sends to Lean (`Runner "…" "<World>" <n>
-(difficulty := 2) (inventory := [...]) := by …`) and runs `lake env lean` on it, so it exercises
-the inventory check exactly as the website does (difficulty 2 = "regular": unknown words are
-errors). It needs a finished `lake build`. Output documents land in `.lake/runner-out/`.
+`run_level.py` builds the same document the v4.36 server checks (`server/src/lean/proofCheck.ts`:
+`import GameServer`, the level's whole source file, then `Runner "…" "<World>" <n> (difficulty := 2)
+(inventory := [...]) := by` and the proof lines indented by two spaces) and runs
+`lake env lean --json` on it, so it exercises the inventory check exactly as the website does
+(difficulty 2 = "regular": unknown words are errors). It reports the messages on the proof lines
+(numbered from 1) and any error in the level's own source. It needs a finished `lake build`.
+Output documents land in `.lake/runner-out/`. Python buffers `replay_all.py`'s output when it is
+redirected; progress is visible from the files appearing in `.lake/runner-out/`.
 
 When you change a level's proof, update or add its replay file. When you add a sentence, add a
 replay that uses it in the level that teaches it.
@@ -112,19 +118,20 @@ replay that uses it in the level that teaches it.
 
 1. Push to `main`. The `build-and-deploy` workflow (`.github/workflows/build.yml`) builds the
    game and uploads the artifact the server imports. Wait for green (~15 min).
-2. Open `https://adam.math.hhu.de/import/trigger/emilyriehl/VerboseReintroductionToProofs`
-   (Emily does this; anyone with the URL can). The importer takes the **newest artifact of any
-   branch**, so do not trigger while a branch build is newer than `main`'s.
-3. The importer page may end with an error at the toolchain step (`elan` exits 1 when the
-   toolchain is already installed, and the page prints a misleading unzip message). The game is
-   updated anyway; reload the game in a private window and check. lean4game issue #566 was
-   about this and was closed by its reporter; the suggested new-issue text is in the project's
-   chat history only, so write a fresh one if it keeps happening.
-4. The original game has the same trigger URL with `ReintroductionToProofs`.
+2. Open <https://adam.math.hhu.de/import>, enter owner `emilyriehl` and repository
+   `VerboseReintroductionToProofs`, start the import and watch its messages (Emily does this).
+   Behind the form is `POST /api/import/<owner>/<repo>/trigger`: never request it from a script.
+   The importer takes the **newest unexpired artifact of any branch** (lean4game
+   `server/src/import/gameImport.ts`), so do not import while a branch build is newer than
+   `main`'s. Limits: 8 GB download, 40 GB unpacked (the artifact is about 2.6 GB).
+3. Play at `https://adam.math.hhu.de/g/emilyriehl/verbosereintroductiontoproofs`.
+4. The original game is imported the same way with repository `ReintroductionToProofs`.
 
-Both games were last imported on 2026-10-30 (checked on 2026-11-11 through
-`https://adam.math.hhu.de/data/g/emilyriehl/<game>/game.json`, which also tells you what the
-server currently has).
+Read-only checks of what the server has: `GET https://adam.math.hhu.de/api/data/emilyriehl/<game>/game`
+(the game data, or "Game not found"), `GET https://adam.math.hhu.de/api/import/emilyriehl/<game>`
+(status of the last import), `GET https://adam.math.hhu.de/api/games` (the list of games).
+Before the v4.36 server: trigger URL `…/import/trigger/<owner>/<repo>` and data under
+`…/data/g/<owner>/<game>/game.json`; both games were last imported that way on 2026-10-30.
 
 ## 5. Changing or adding a level
 
@@ -161,7 +168,11 @@ change it there first, let it sync, then adapt here. Checklist for a change here
 - Build errors `unknown parser location` or similar in `Overrides.lean`: the file opens
   `Lean.Parser.Tactic` inside a section for Verbose's `location`/`rwRuleSeq` syntax.
 
-## 7. The lean4game client fork
+## 7. The lean4game client fork (v4.31 only)
+
+This section describes the v4.31 client. lean4game v4.36 rewrote the client and replaced the
+relay by a Node server, so the patch does not apply there; whether any of its fixes is still
+needed has not been checked yet (`roadmap.md` §2).
 
 Branch `local-fixes` of the lean4game clone (`~/Math/Formalization/verbose-game-spike/lean4game`,
 based on tag v4.31.0; nine commits, 8 files, +117/−17) is also stored here as
@@ -180,9 +191,13 @@ tag that matches `lean-toolchain` here.
 Only to a version that all of lean4game, Verbose Lean, Mathlib and lean-i18n tag (check the
 tags; Verbose lags). Then:
 
-1. In Emily's `emilyriehl/verbose-lean4`: branch from the new Verbose tag, cherry-pick the one
-   `gameExt → verboseConfigExt` commit (e3a22562), push (ask her first), or point the lakefile at
-   Patrick's repository if the rename has been merged upstream by then.
+1. In Emily's `emilyriehl/verbose-lean4` (pushing there is fine; never contribute to Patrick's
+   repository): if Verbose has a tag for the new version, branch from it and cherry-pick the one
+   `gameExt → verboseConfigExt` commit (e3a22562); otherwise port it yourself, as was done for
+   v4.36 on branch `lean4game-v4.36` (commit 9001404: Mathlib's `GCongr` state, set notation as
+   order operations, `ProofWidgets.Html`, `toSnapshotTreeM`). While porting, the game can use the
+   clone as a path dependency (`require verbose from "../verbose-game-spike/verbose-lean4"`), so
+   that only one Mathlib is downloaded; switch back to the git branch before committing.
 2. Here: `lean-toolchain`, the `require` lines in `lakefile.lean` (lean4game's template for that
    version; the GameServer/Mathlib/i18n tags follow the toolchain string), `lake update`,
    `lake exe cache get`, `lake build`, fix what breaks (the overrides copy a few Verbose
@@ -210,5 +225,7 @@ of her agent tooling sometimes refuses the push, in which case she pushes). PRs 
 | `We rewrite using h` closes the goal in Verbose but a trailing `We conclude by rfl` then errors | not in this edition (override removes the auto-`rfl`); appears if the override is lost | `Overrides.lean` |
 | `By h we get x such that (h1 : P) and (h2 : Q)` silently produces `sorry` | ambiguity between the game's nameless synonym and Verbose's form | synonym declared `(priority := low)` in `Synonyms.lean` |
 | Case goals show hypotheses from before the case split | goal blocker created outside the goal's context | `blockGoal` uses `g.withContext` in `Cases.lean` |
-| `lake build` says `'gameExt' has already been used` | Verbose dependency does not have the rename | lakefile must point at the `lean4game-compat` branch (or a Verbose release containing the rename) |
+| `lake build` says `'gameExt' has already been used` | Verbose dependency does not have the rename | lakefile must point at the `lean4game-v4.36` branch (or a Verbose release containing the rename) |
+| `help` offers sentences of the next level, or everything | current level not found | `GameHelp.currentLevel` in `Help.lean` reads GameApi's `curWorldExt`/`curLevelExt`; a server that again imports the level module instead of including its source would need the old import-based lookup back |
+| adam says "Game not found" | not imported on the current server | §4 |
 | Weekly sync run fails at the last step | workflow may not create PRs (repository setting switched off again) | re-enable the setting, or use the issue it opened |

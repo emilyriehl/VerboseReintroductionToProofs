@@ -30,9 +30,9 @@ game-side phrase definitions live here.
 
 | Component | Version | Why |
 |---|---|---|
-| Lean / Mathlib | v4.31.0 | the newest version that lean4game, Verbose Lean, Mathlib and lean-i18n all tag (Oct 2026). The original is on v4.23.0; the two differ permanently in `lean-toolchain`, `lakefile.lean`, `lake-manifest.json`, which the sync always keeps from this side |
-| lean4game GameServer | v4.31.0 | matches the toolchain |
-| Verbose Lean | `emilyriehl/verbose-lean4`, branch `lean4game-compat` (tag v4.31.0 + one commit) | Verbose and GameServer both register an environment extension named `gameExt`; the branch renames Verbose's to `verboseConfigExt`. The upstream PR is drafted (`notes/PR_DRAFT_verbose_gameExt.md`), not opened |
+| Lean / Mathlib | v4.36.0 (since 2026-12-02; v4.31.0 before) | the version of the GameServer that adam runs since its rewrite (Nov 2026). The original is on v4.23.0 (its PR #51 moves it to v4.36.0); the two differ in `lean-toolchain`, `lakefile.lean`, `lake-manifest.json`, which the sync always keeps from this side |
+| GameServer | `hhu-adam/GameServer` v4.36.0, library `GameApi` (`Game/Metadata.lean` imports `GameApi`) | the Lean side of lean4game, now released as its own repository; lean4game v4.36.0 is the matching client/server |
+| Verbose Lean | `emilyriehl/verbose-lean4`, branch `lean4game-v4.36` (tag v4.31.0 + the rename + a v4.36 port) | Verbose and GameServer both register an environment extension named `gameExt`; the branch renames Verbose's to `verboseConfigExt`. Patrick's repository has no v4.36 version; the port is commit 9001404 |
 
 ## Layout of the repository
 
@@ -126,8 +126,8 @@ a `TacticDoc` to exist in the inventory at all. Consequences:
   its words, and `Help.lean`'s `taughtAt` table must agree with that;
 - the stock tactics (`exact`, `apply`, …) are not declared, so players cannot type them.
 
-The dev client does not send the player's inventory (relay falls back to difficulty 1), so
-`run_level.py` at difficulty 2 and adam are the places where the word check really bites.
+The v4.31 dev client did not send the player's inventory (its relay fell back to difficulty 1);
+the v4.36 client sends difficulty and inventory with every check, locally as on adam.
 
 ## Design decisions and their reasons
 
@@ -139,9 +139,11 @@ the code:
   comment saying why: `We rewrite using` without the trailing `rfl` attempt (transparency
   surprises); `We compute` splitting `∧` first; induction without `simp_rw`; `Set` via `let`;
   `We proceed using` for sums; `Assume that` naming; `We conclude by` guidance messages.
-- **Scoped phrases copied globally** (`NamedPhrases.lean`): lean4game parses the player's
-  document before re-applying the level's `open`s, so `scoped` syntax is invisible to players
-  (lean4game issue draft in `notes/`).
+- **Scoped phrases copied globally** (`NamedPhrases.lean`): the v4.31 server parsed the player's
+  document before re-applying the level's `open`s, so `scoped` syntax was invisible to players
+  (lean4game issue draft in `notes/`). The v4.36 server puts the level's source, `open`s
+  included, in front of the proof, so a level that opened `Verbose.Named` would now see the
+  scoped originals; no level does, and the global copies are still what players use.
 - **Construction vocabulary** (`Construct.lean`, `Cases.lean`): designed with Emily in
   `notes/CONSTRUCTION_VOCABULARY.md`; the case sentences name constructor fields in the
   announcement and accept cases in any order; unannounced cases are shown as a blocker goal
@@ -155,7 +157,8 @@ the code:
 ## How it was tested
 
 - 253 recorded inputs replayed through the server's own `Runner` at difficulty 2
-  (`scripts/replay_all.py`), after every build.
+  (`scripts/replay_all.py`), after every build; on v4.36 (2026-12-02) all 240 pass/fail inputs
+  behave as expected (the other 13 are `help` transcripts).
 - A headless-Chrome playthrough of all 158 levels through the real client and relay
   (`scripts/ux-tests/playthrough.mjs`), plus spot checks against adam.
 - Emily played every world herself on the local dev server (two rounds on the spike, one full

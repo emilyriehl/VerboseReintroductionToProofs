@@ -6,6 +6,10 @@ agent starting with no context. Everything here is plain Markdown and plain scri
 depends on a particular agent product. Emily's own instructions to agents are in
 `working-with-emily.md` and summarised in the repository's `AGENTS.md`.
 
+Updated 2026-12-02 for the move to Lean v4.36.0 and the new lean4game server (next section).
+Where the documents below still describe v4.31.0 details (the old relay, the client patch), that
+is said where it matters.
+
 ## Read in this order
 
 1. **`overview.md`**: what the two games are, how they are linked, the toolchain, the layout of
@@ -29,7 +33,32 @@ depends on a particular agent product. Emily's own instructions to agents are in
 6. `lean4game-local-fixes.patch`: the nine commits of the lean4game client/relay fork used for
    local development (`git am` on lean4game tag v4.31.0); explained in `roadmap.md` §2.
 
-## State of play on 2026-11-11
+## The move to lean4game v4.36 (2026-12-02)
+
+adam.math.hhu.de now runs a rewritten lean4game (v4.36: new client, new Node server, the Lean
+side split out as `hhu-adam/GameServer` with the library `GameApi`). Games built for v4.31 no
+longer run there, and adam's new game list did not contain this edition. Jon Eugster (HHU)
+opened PR #2 here (and #51 on the original) with the template changes. What was done:
+
+- **PR #2 merged** with two corrections: the `parity-check` and `sync-upstream` workflows it
+  deleted are kept, and CI builds from the committed `lake-manifest.json` (`lake exe cache get`)
+  instead of the template's `lake update -R`.
+- **Verbose Lean ported to v4.36** on branch `lean4game-v4.36` of `emilyriehl/verbose-lean4`
+  (one commit on top of `lean4game-compat`; Patrick's repository has no tag after v4.31.0).
+  Besides API renames, Mathlib now writes `⊆`, `∩`, `∪` on sets as `≤`, `min`, `max`; Verbose's
+  set help is adapted so that all its `#guard_msgs` tests pass unchanged. Details in the commit.
+- **The server now checks a proof in a document made of the level's whole source** followed by
+  the `Runner` (before: `import <level module>` + `Runner`). Consequences: `help` reads the current
+  level from GameApi's `curWorldExt`/`curLevelExt` (the imports now name the previous level), and
+  `scripts/run_level.py` builds the new document and reads Lean's `--json` diagnostics.
+- Lean v4.36 renamed `String.trim`/`trimRight` (`Help.lean`).
+- Verified: `lake build` clean (no `MakeGame` warnings, `Game.pot` texts unchanged), 240/240
+  replays pass, parity check clean against `9a2c07f`.
+- adam's import is now a form at <https://adam.math.hhu.de/import> (owner `emilyriehl`, repo
+  `VerboseReintroductionToProofs`); the game's address is `https://adam.math.hhu.de/g/emilyriehl/verbosereintroductiontoproofs`
+  (no `#`). See `maintenance.md` §4.
+
+## State of play on 2026-11-11 (before the v4.36 move)
 
 - **Both games are public on adam.math.hhu.de** and link to each other:
   <https://adam.math.hhu.de/#/g/emilyriehl/VerboseReintroductionToProofs> and
@@ -57,10 +86,10 @@ depends on a particular agent product. Emily's own instructions to agents are in
 |---|---|
 | `~/Math/Formalization/VerboseReintroductionToProofs` | this repository; `origin` = GitHub (ssh), `upstream` = the original |
 | `~/Math/Formalization/ReintroductionToProofs` | Emily's working copy of the original, Lean v4.23.0. **Do not edit.** Its `.lake` is the quickest way to rebuild the original elsewhere (`maintenance.md` §2) |
-| `~/Math/Formalization/verbose-game-spike/` | everything else from the project: `ReintroductionToProofs-prs` (clone for PR branches to the original), `lean4game` (dev server, branch `local-fixes`), `verbose-lean4` (Patrick's repo + `fork` remote = `emilyriehl/verbose-lean4`, branch `lean4game-compat`), `VerboseGameSpike` (the phase-0 spike project, superseded), `ux-tests` (original location of the browser harness), the notes copied into `notes/` |
+| `~/Math/Formalization/verbose-game-spike/` | since 2026-12-02 (the earlier contents were gone by then): `verbose-lean4` (Patrick's repo as `origin` + `fork` remote = `emilyriehl/verbose-lean4`, branch `lean4game-v4.36`), `leangame` (lean4game v4.36 clone for the dev server), and a symlink `VerboseReintroductionToProofs -> ../VerboseReintroductionToProofs` so that the dev server finds the game. Before: `ReintroductionToProofs-prs` (clone for PR branches to the original; recreate it when needed), `lean4game` (v4.31 dev server, branch `local-fixes`), `VerboseGameSpike`, `ux-tests` |
 | GitHub `emilyriehl/VerboseReintroductionToProofs` | public, MIT, Issues on; Actions: build-and-deploy, build-non-main, parity-check, sync-upstream |
 | GitHub `emilyriehl/ReintroductionToProofs` | the original; PRs #45, #46, #47, #50 came from this project |
-| GitHub `emilyriehl/verbose-lean4` | standalone copy of Verbose Lean; branch `lean4game-compat` = v4.31.0 + the `gameExt` rename; this game's lakefile depends on it |
+| GitHub `emilyriehl/verbose-lean4` | standalone copy of Verbose Lean; branch `lean4game-v4.36` = v4.31.0 + the `gameExt` rename + the v4.36 port, which this game's lakefile depends on (`lean4game-compat` = the v4.31 version, kept) |
 
 ## Thirty-second orientation for an agent
 
@@ -69,5 +98,6 @@ depends on a particular agent product. Emily's own instructions to agents are in
 - A change to *sentences, hints or phrase code* is made here: edit the level, keep every typed
   word in the inventory, update `Help.lean`'s table, add a replay file, `lake build`, replay,
   parity check, read the diff, push, tell Emily to re-import on adam.
-- When something looks like a bug in the website rather than in the game, check
-  `roadmap.md` §2 first: the known lean4game client problems and their patches are listed there.
+- When something looks like a bug in the website rather than in the game: `roadmap.md` §2 lists
+  the problems of the v4.31 client; the v4.36 client is a rewrite and has not been reviewed
+  against that list yet.

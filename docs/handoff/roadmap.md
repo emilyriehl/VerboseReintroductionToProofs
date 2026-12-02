@@ -1,4 +1,16 @@
-# Open work and ideas (as of 2026-11-11)
+# Open work and ideas (as of 2026-11-11; updated 2026-12-02)
+
+Since 2026-12-02 the game runs on lean4game v4.36 (`README.md`). New open items from that move:
+
+- **Review the v4.36 client against §2.** The client was rewritten; items 1–4 and 7 below were
+  written against v4.31 and may or may not still apply.
+- **The original's PR #51** (Jon Eugster, moves it to v4.36) is open. Once merged, the weekly sync
+  brings its template changes here; `lean-toolchain`, `lakefile.lean` and `lake-manifest.json` stay
+  ours, `.i18n/en/Game.pot` is ours, `.gitignore` may need a hand merge.
+- **Browser harness** (`scripts/ux-tests/playthrough.mjs`) still targets the v4.31 client's DOM
+  and URLs (`#/g/…`, `.typewriter`); adapt it before the next full browser playthrough.
+- Verbose Lean: the v4.36 port lives only on Emily's fork; agents never contribute to
+  `PatrickMassot/verbose-lean4` (her rule, 2026-12-02), so §2's Verbose items are hers to use or not.
 
 Everything below is optional; the game is complete and public. Items are grouped by where the
 work lands. "Draft ready" means a text or patch exists in this folder and only needs Emily's

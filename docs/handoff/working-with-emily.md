@@ -11,8 +11,9 @@ during the project (October 2026); treat them as standing instructions until she
 |---|---|
 | `emilyriehl/VerboseReintroductionToProofs` (this repo) | commit and push (she has pushed to `main` directly through an agent many times); open PRs for anything she should review |
 | `emilyriehl/ReintroductionToProofs` (the original game) | **never edit her working copy** `~/Math/Formalization/ReintroductionToProofs` (she asked explicitly, and the rule was never lifted); prepare branches in the separate clone `~/Math/Formalization/verbose-game-spike/ReintroductionToProofs-prs` (origin = her repo over ssh); push a branch and open a PR only after she has approved the content, and show her the wording of anything player-facing first |
-| `emilyriehl/verbose-lean4` (her copy of Verbose Lean, branch `lean4game-compat`) | pushing was allowed once ("It may be okay to push also my verbose fork"); ask before pushing anything new |
-| `PatrickMassot/verbose-lean4`, `leanprover-community/lean4game` | **never push, never open issues or PRs.** Draft the patch and the text; she opens them. All drafts were held until the project settles (her choice) |
+| `emilyriehl/verbose-lean4` (her copy of Verbose Lean; branch `lean4game-v4.36` is the one this game uses) | pushing is fine (confirmed 2026-12-02: "my verbose lean fork is fine") |
+| `PatrickMassot/verbose-lean4` | **never contribute** in any form: no pushes, PRs, issues or comments (2026-12-02: "don't ever contribute to the upstream massot verbose lean"). Drafts in `notes/` are hers to use or not |
+| `leanprover-community/lean4game` | **never push, never open issues or PRs.** Draft the patch and the text; she opens them. All drafts were held until the project settles (her choice) |
 | adam.math.hhu.de | she triggers imports herself; give her the trigger URL and the status |
 | Zulip, announcements | she posts; drafts should be brief ("better brief than verbose") |
 
