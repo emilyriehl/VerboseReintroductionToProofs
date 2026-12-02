@@ -1,4 +1,5 @@
 import Verbose.English.All
+import GameApi.EnvExtensions
 
 /-! # `help` with plain-text output, aware of the current level
 
@@ -9,9 +10,10 @@ panel cannot render those and shows `malformed MsgEmbed: {...}` instead. This fi
 
 The suggestions are also filtered by what the game has taught so far. Verbose's help providers
 only look at the goal, so in Function World level 2 they would happily propose `We apply f`, a
-sentence the game introduces one level later. The current level is read off the module that the
-game server imports for the player's proof (`Game.Levels.<World>.L<nn>_…`), the world graph comes
-from `.lake/gamedata/game.json`, and `taughtAt` below records where each sentence is introduced. -/
+sentence the game introduces one level later. The current level is the one whose `World` and
+`Level` commands precede the player's proof in the document the game server checks, the world
+graph comes from `.lake/gamedata/game.json`, and `taughtAt` below records where each sentence is
+introduced. -/
 
 open Lean Meta Elab Tactic Verbose Lean.Meta.Tactic.TryThis
 
@@ -52,7 +54,7 @@ def taughtAt : List (String × String × Nat) := [
 
 /-- The level a suggestion is first taught in, if the sentence is one the game teaches. -/
 def introducedAt (suggestion : String) : Option (String × Nat) := Id.run do
-  let s := suggestion.trim
+  let s := suggestion.trimAscii.toString
   if s.startsWith "Let's prove that" && (s.endsWith "works" || (s.splitOn " works").length > 1) then
     return some ("QuantifierWorld", 4)
   if s.startsWith "By " && (s.splitOn " we get ").length > 1 then
@@ -65,18 +67,15 @@ def introducedAt (suggestion : String) : Option (String × Nat) := Id.run do
       | none => best := some (pre, w, n)
   return best.map fun (_, w, n) => (w, n)
 
-/-- The world and level of the proof being checked, read off the imported level module
-`Game.Levels.<World>.L<nn>_<Name>`. -/
-def currentLevel (env : Environment) : Option (String × Nat) := Id.run do
-  for imp in env.header.imports do
-    match imp.module.components with
-    | [`Game, `Levels, w, l] =>
-      let l := l.toString
-      if l.startsWith "L" then
-        let digits := (l.drop 1).takeWhile Char.isDigit
-        if let some n := digits.toNat? then return some (w.toString, n)
-    | _ => pure ()
-  return none
+/-- The world and level of the proof being checked. Since lean4game v4.36 the game server checks a
+proof in a document made of the level's own source followed by the `Runner`, so the level's
+`World` and `Level` commands have set GameApi's current world and level. (Earlier versions
+imported the level module instead, and this function read its name off the imports; under the
+new scheme the imports name the previous level.) -/
+def currentLevel (env : Environment) : Option (String × Nat) :=
+  match GameServer.curWorldExt.getState env, GameServer.curLevelExt.getState env with
+  | some w, some n => some (w.toString, n)
+  | _, _ => none
 
 /-- The dependency edges `(prerequisite, world)` of the game, from the built game data. -/
 def worldEdges : IO (Array (String × String)) := do
@@ -131,8 +130,8 @@ elab "help" h:(colGt ident)? : tactic => do
     return
   let mut out : MessageData := m!"Help"
   for sug in kept do
-    let pre := (sug.preInfo?.getD "").trimRight
-    let post := (sug.postInfo?.getD "").trimRight
+    let pre := (sug.preInfo?.getD "").trimAsciiEnd.toString
+    let post := (sug.postInfo?.getD "").trimAsciiEnd.toString
     out := out ++ m!"\n• {pre}\n    {toMessageData sug.suggestion}"
     unless post.isEmpty do out := out ++ m!"\n  {post}"
   if dropped > 0 then

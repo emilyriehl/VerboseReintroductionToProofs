@@ -1,7 +1,7 @@
 msgid ""
-msgstr "Project-Id-Version: Game v4.31.0\n"
+msgstr "Project-Id-Version: Game v4.36.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-10-30\n"
+"POT-Creation-Date: 2026-12-02\n"
 "Last-Translator: \n"
 "Language-Team: none\n"
 "Language: en\n"
@@ -9484,18 +9484,6 @@ msgstr ""
 
 #: Game/Levels/NaturalNumbersWorld/L11_BossLevel.lean:21
 msgid "Zero is not the successor of any natural number."
-msgstr ""
-
-#: GameServer/RpcHandlers.lean:190
-msgid "intermediate goal solved! 🎉"
-msgstr ""
-
-#: GameServer/RpcHandlers.lean:177
-msgid "level completed with warnings… 🎭"
-msgstr ""
-
-#: GameServer/RpcHandlers.lean:169
-msgid "level completed! 🎉"
 msgstr ""
 
 #. §0: `Set x : A := e`

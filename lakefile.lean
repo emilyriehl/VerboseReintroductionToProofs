@@ -69,11 +69,11 @@ require "leanprover-community" / mathlib @ git leanVersion
 
 /-
 Verbose Lean (Patrick Massot, Apache-2.0) provides the controlled-natural-language phrases.
-The branch `lean4game-compat` of the fork is Verbose Lean v4.31.0 plus a one-line rename of an
-internal environment extension (`gameExt` -> `verboseConfigExt`) that otherwise clashes with
-lean4game's GameServer. Switch back to the upstream repository once that change is merged there.
+The branch `lean4game-v4.36` of Emily's fork is Verbose Lean v4.31.0 ported to Lean v4.36.0,
+plus a one-line rename of an internal environment extension (`gameExt` -> `verboseConfigExt`)
+that otherwise clashes with the GameServer. See docs/handoff/maintenance.md.
 -/
-require verbose from git "https://github.com/emilyriehl/verbose-lean4" @ "lean4game-compat"
+require verbose from git "https://github.com/emilyriehl/verbose-lean4" @ "lean4game-v4.36"
 
 require "leanprover-community" / mathlib @ git leanVersion
 
