@@ -56,8 +56,10 @@ opened PR #2 here (and #51 on the original) with the template changes. What was 
   replays pass, parity check clean against `9a2c07f`. Local playtest on the lean4game v4.36 dev
   server (Type World 1, Function World 2, Coproduct World 4): world map, introductions, hints,
   `help` (level-aware), moving between worlds, the "You need to announce: …" case goals and
-  level completion all work. Not yet checked: world unlocking at "regular" difficulty, a full
-  browser playthrough (the harness needs adapting, `roadmap.md`), the game on adam itself.
+  level completion all work. **Imported on adam on 2026-12-02** (artifact of `7b9bb67`, about
+  7 minutes: download, unpack, toolchain install) and checked there: the world map, Type World
+  1 (`help` answers, the solution completes the level). Not yet checked: world unlocking at
+  "regular" difficulty, a full browser playthrough (the harness needs adapting, `roadmap.md`).
 - adam's import is now a form at <https://adam.math.hhu.de/import> (owner `emilyriehl`, repo
   `VerboseReintroductionToProofs`); the game's address is `https://adam.math.hhu.de/g/emilyriehl/verbosereintroductiontoproofs`
   (no `#`). See `maintenance.md` §4.

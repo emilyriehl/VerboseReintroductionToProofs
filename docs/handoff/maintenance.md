@@ -119,17 +119,22 @@ replay that uses it in the level that teaches it.
 1. Push to `main`. The `build-and-deploy` workflow (`.github/workflows/build.yml`) builds the
    game and uploads the artifact the server imports. Wait for green (~15 min).
 2. Open <https://adam.math.hhu.de/import>, enter owner `emilyriehl` and repository
-   `VerboseReintroductionToProofs`, start the import and watch its messages (Emily does this).
+   `VerboseReintroductionToProofs`, start the import and watch its messages (Emily does this,
+   or an agent in its browser pane when she says so, as on 2026-12-02; about 7 minutes).
    Behind the form is `POST /api/import/<owner>/<repo>/trigger`: never request it from a script.
+   The old `…/import/trigger/<owner>/<repo>` address shows the client's "page could not be
+   found" screen.
    The importer takes the **newest unexpired artifact of any branch** (lean4game
    `server/src/import/gameImport.ts`), so do not import while a branch build is newer than
-   `main`'s. Limits: 8 GB download, 40 GB unpacked (the artifact is about 2.6 GB).
+   `main`'s. Limits: 8 GB download, 40 GB unpacked (the artifact is about 2.2 GB since v4.36, 2.7 GB before).
 3. Play at `https://adam.math.hhu.de/g/emilyriehl/verbosereintroductiontoproofs`.
 4. The original game is imported the same way with repository `ReintroductionToProofs`.
 
 Read-only checks of what the server has: `GET https://adam.math.hhu.de/api/data/emilyriehl/<game>/game`
 (the game data, or "Game not found"), `GET https://adam.math.hhu.de/api/import/emilyriehl/<game>`
-(status of the last import), `GET https://adam.math.hhu.de/api/games` (the list of games).
+(the last import's `state` and `log`; "No import found" only means none since the server last
+started, not that the game is missing), `GET https://adam.math.hhu.de/api/games` (the list of
+games, repository names lowercased).
 Before the v4.36 server: trigger URL `…/import/trigger/<owner>/<repo>` and data under
 `…/data/g/<owner>/<game>/game.json`; both games were last imported that way on 2026-10-30.
 
